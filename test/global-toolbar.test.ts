@@ -984,3 +984,25 @@ describe('colour change repaints the tool glyph immediately', () => {
     expect(pen.style.color).toBe(probeColor('#123456'));
   });
 });
+
+describe('GlobalToolbar — adopts a surface that was already active (drawing restored on startup)', () => {
+  let tb: GlobalToolbar | undefined;
+  afterEach(() => { tb?.destroy(); tb = undefined; });
+
+  it('shows the toolbar when the surface became active before the toolbar was built', () => {
+    // Repro: Obsidian restores the last drawing view, which registers and activates its
+    // surface before onLayoutReady creates the toolbar. Nothing notifies the toolbar later,
+    // so it stayed hidden until a new drawing was created.
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const mgr = new SurfaceManager();
+    const surface = sharedSurface(new ToolManager({ ...DEFAULT_TOOL_STATE }));
+    const el = document.createElement('div');
+    host.appendChild(el);
+    mgr.register(surface, el);
+    mgr.setActive(surface);
+    tb = new GlobalToolbar(host, mgr);
+    const root = host.querySelector('.blackboard-global-toolbar') as HTMLElement;
+    expect(root.style.display).not.toBe('none');
+  });
+});

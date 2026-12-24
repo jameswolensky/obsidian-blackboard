@@ -86,6 +86,10 @@ export class GlobalToolbar {
       window.visualViewport.addEventListener('resize', this.onResize);
       window.visualViewport.addEventListener('scroll', this.onResize);
     }
+    // A drawing view restored on startup can activate its surface before this toolbar
+    // exists; adopt it now, since no further change event will arrive for it.
+    const active = manager.getActive();
+    if (active) this.onSurfaceChange(active, manager.getActiveElement());
   }
 
   /** Read env(safe-area-inset-bottom) via a probe so the palette clears the
