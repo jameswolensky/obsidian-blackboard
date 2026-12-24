@@ -56,6 +56,11 @@ export class SurfaceManager {
     return this.active;
   }
 
+  /** Element of the active surface, or null when none is active. */
+  getActiveElement(): HTMLElement | null {
+    return this.active ? this.registry.get(this.active) ?? null : null;
+  }
+
   /** Re-notify listeners without changing the active surface (e.g. to refresh
    * undo/redo enabled state after an action). */
   refresh(): void {
@@ -93,7 +98,7 @@ export class SurfaceManager {
   }
 
   private notify(): void {
-    const el = this.active ? this.registry.get(this.active) ?? null : null;
+    const el = this.getActiveElement();
     for (const l of this.listeners) l(this.active, el);
   }
 }
